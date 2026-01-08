@@ -10,9 +10,13 @@ class Character:
     eye_color: str
     gender: str
     hair_color: str
-    homeworld: str  # URL домашнего мира
+    homeworld: str  # Название планеты
     mass: str
     skin_color: str
+    films: str      # Названия фильмов через запятую
+    species: str    # Названия видов через запятую
+    starships: str  # Названия звездолетов через запятую
+    vehicles: str   # Названия транспорта через запятую
 
 async def init_db():
     """Инициализация базы данных и создание таблицы"""
@@ -28,22 +32,27 @@ async def init_db():
                 homeworld TEXT,
                 mass TEXT,
                 skin_color TEXT,
+                films TEXT,
+                species TEXT,
+                starships TEXT,
+                vehicles TEXT,
                 created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
             )
         ''')
-        await db.execute('''
-            CREATE INDEX IF NOT EXISTS idx_name ON characters(name)
-        ''')
+        await db.execute('CREATE INDEX IF NOT EXISTS idx_name ON characters(name)')
+        await db.execute('CREATE INDEX IF NOT EXISTS idx_homeworld ON characters(homeworld)')
         await db.commit()
 
 async def save_character(db: aiosqlite.Connection, character: Character):
     """Сохранение персонажа в базу данных"""
     await db.execute('''
         INSERT OR REPLACE INTO characters 
-        (id, name, birth_year, eye_color, gender, hair_color, homeworld, mass, skin_color)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+        (id, name, birth_year, eye_color, gender, hair_color, homeworld, 
+         mass, skin_color, films, species, starships, vehicles)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     ''', (
         character.id, character.name, character.birth_year,
         character.eye_color, character.gender, character.hair_color,
-        character.homeworld, character.mass, character.skin_color
+        character.homeworld, character.mass, character.skin_color,
+        character.films, character.species, character.starships, character.vehicles
     ))
